@@ -1,96 +1,75 @@
-import { useApp, useRecordado } from '../app/contexto.ts';
+import { useApp } from '../app/contexto.ts';
 import { mayuscula } from '../datos/nombres.ts';
 import { CATEGORIAS, type Ficha, type Tipo } from '../datos/tipos.ts';
-import { Selector, Vacio } from '../ui/comunes.tsx';
-import { Cabecera, Fila } from './piezas.tsx';
+import { Vacio } from '../ui/comunes.tsx';
+import { Cabecera, Fila, Grupo, Seccion, ordenar } from './piezas.tsx';
 
-const SECCIONES = [
-  ['gusto', 'Gustos'],
-  ['no_gusto', 'No gustos'],
-  ['talla', 'Tallas'],
-  ['cuidado', 'Cuidados'],
-  ['persona', 'Personas'],
-  ['nota', 'Notas'],
+const EMOJI: Record<string, string> = {
+  comida: '🍝', bebida: '☕️', ropa: '👗', belleza: '💄', perfume: '🌸', joyas: '💍', música: '🎧', 'series y cine': '🍿',
+  libros: '📚', aficiones: '🎨', animales: '🐴', flores: '💐', casa: '🏡', lugares: '📍', detalles: '💌', otros: '✨',
+};
+const DATOS = [
+  ['cuidado', 'Para cuidarla', '🫶'],
+  ['talla', 'Tallas', '📏'],
+  ['persona', 'Su gente', '👯'],
+  ['nota', 'Notas', '📝'],
 ] as const;
-type Seccion = (typeof SECCIONES)[number][0];
 
-const VACIOS: Record<Seccion, string> = {
-  gusto: 'Esa canción, ese postre, esa flor. Apúntalo antes de que se olvide.',
-  no_gusto: 'Saber lo que no le gusta ahorra muchos disgustos.',
-  talla: 'Camiseta, pantalón, zapatos, anillo: tenlas a mano cuando haga falta.',
-  cuidado: 'Alergias, manías o lo que le sienta bien en un mal día.',
-  persona: 'La gente importante de su vida, para no perderse con los nombres.',
-  nota: 'Todo lo que no encaja en otro sitio.',
-};
-
-const porTitulo = (a: Ficha, b: Ficha) => Number(!!b.favorito) - Number(!!a.favorito) || a.titulo.localeCompare(b.titulo, 'es');
-
-const orden = (c: string) => {
-  const i = CATEGORIAS.indexOf(c as (typeof CATEGORIAS)[number]);
-  return i < 0 ? CATEGORIAS.length - 1.5 : i;
-};
+const esGusto = (f: Ficha) => f.tipo === 'gusto' || f.tipo === 'no_gusto';
+const categoriaDe = (f: Ficha) => f.categoria || 'otros';
+const deTipo = (t: Tipo) => (f: Ficha) => f.tipo === t;
+const SECCIONES = [
+  ['Le gusta', deTipo('gusto')],
+  ['No le gusta', deTipo('no_gusto')],
+] as const;
 
 export function Ella() {
   const { contenido, abrir } = useApp();
-  const [seccion, setSeccion] = useRecordado<Seccion>('ella', 'gusto');
-  const [categoria, setCategoria] = useRecordado('ella-categoria', '');
-  const conCategorias = seccion === 'gusto' || seccion === 'no_gusto';
-  const deSeccion = contenido.fichas.filter((f) => f.tipo === (seccion as Tipo)).sort(porTitulo);
-
-  const grupos = new Map<string, Ficha[]>();
-  if (conCategorias) {
-    for (const f of deSeccion) {
-      const c = f.categoria || 'otros';
-      grupos.set(c, [...(grupos.get(c) ?? []), f]);
-    }
-  }
-  const categorias = [...grupos.keys()].sort((a, b) => orden(a) - orden(b));
-  const elegida = categorias.includes(categoria) ? categoria : '';
+  const gustos = contenido.fichas.filter(esGusto);
+  const propias = [...new Set(gustos.map(categoriaDe))].filter((c) => !(CATEGORIAS as readonly string[]).includes(c)).sort();
+  const categorias = [...CATEGORIAS, ...propias];
+  const mejores = gustos.filter((f) => f.tipo === 'gusto' && f.favorito).sort(ordenar).slice(0, 4);
 
   return (
     <>
-      <Cabecera titulo={contenido.perfil.nombre || 'Ella'} sobre="Ella" />
-      <Selector etiqueta="Apartado" clase="pestanillas tres" opciones={SECCIONES} valor={seccion} cambiar={setSeccion} />
-      {categorias.length > 1 && (
-        <div className="filtros">
-          <select aria-label="Categoría" value={elegida} onChange={(e) => setCategoria(e.target.value)}>
-            <option value="">Todas las categorías</option>
-            {categorias.map((c) => (
-              <option key={c} value={c}>
-                {mayuscula(c)} ({grupos.get(c)!.length})
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-
-      {!deSeccion.length ? (
-        <Vacio icono="ella" titulo="Aún no hay nada aquí" texto={VACIOS[seccion]}>
-          <button type="button" className="boton principal" onClick={() => abrir({ v: 'captura', tipo: seccion })}>
+      <Cabecera titulo={contenido.perfil.nombre || 'Ella'} />
+      {!gustos.length && (
+        <Vacio icono="ella" titulo="Aún no hay nada aquí" texto="Esa canción, ese postre, esa flor. Apúntalo antes de que se olvide.">
+          <button type="button" className="boton principal" onClick={() => abrir({ v: 'captura', tipo: 'gusto' })}>
             Apuntar
           </button>
         </Vacio>
-      ) : conCategorias ? (
-        <div className="columnas">
-          {categorias
-            .filter((c) => !elegida || c === elegida)
-            .map((c) => (
-              <section className="grupo" key={c}>
-                <h2>{mayuscula(c)}</h2>
-                <ul className="lista rayada">
-                  {grupos.get(c)!.map((f) => (
-                    <Fila key={f.id} f={f} />
-                  ))}
-                </ul>
-              </section>
+      )}
+      {mejores.length > 0 && (
+        <Seccion titulo="Con esto aciertas">
+          <ul className="tarjeta">
+            {mejores.map((f) => (
+              <Fila key={f.id} f={f} />
             ))}
-        </div>
-      ) : (
-        <ul className="lista rayada en-columnas">
-          {deSeccion.map((f) => (
-            <Fila key={f.id} f={f} />
-          ))}
-        </ul>
+          </ul>
+        </Seccion>
+      )}
+      {gustos.length > 0 && (
+        <Seccion titulo="Gustos por tema">
+          <ul className="tarjeta">
+            {categorias.map((c) => (
+              <Grupo
+                key={c}
+                emoji={EMOJI[c] ?? '✨'}
+                lista={{ titulo: mayuscula(c), ver: (f) => esGusto(f) && categoriaDe(f) === c, secciones: SECCIONES }}
+              />
+            ))}
+          </ul>
+        </Seccion>
+      )}
+      {contenido.fichas.some((f) => DATOS.some(([t]) => t === f.tipo)) && (
+        <Seccion titulo="Sobre ella">
+          <ul className="tarjeta">
+            {DATOS.map(([tipo, titulo, emoji]) => (
+              <Grupo key={tipo} emoji={emoji} lista={{ titulo, ver: deTipo(tipo), secciones: [[titulo, () => true]] }} />
+            ))}
+          </ul>
+        </Seccion>
       )}
     </>
   );

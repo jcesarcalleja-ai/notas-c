@@ -44,7 +44,3 @@ npm run capturas   # capturas de todas las pantallas en capturas/
 Las pruebas usan el Chrome instalado en el sistema. Todos los datos de ejemplo son inventados.
 
 Al subir a `main`, GitHub Actions ejecuta las comprobaciones y publica en GitHub Pages (en los ajustes del repositorio, Pages → Source: **GitHub Actions**).
-
-## Licencias
-
-Las tipografías Fraunces y Source Sans 3 se distribuyen con la licencia SIL Open Font License 1.1 (ver `public/licencias/`).

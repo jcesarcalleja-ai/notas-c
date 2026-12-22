@@ -102,8 +102,8 @@ for (const [nombre, ancho, alto, movil] of [
       await foto('04-hoy-vacio');
       await ir('Regalos');
       await foto('05-regalos-vacio');
-      await ir('Fechas');
-      await foto('06-fechas-vacio');
+      await ir('Comer');
+      await foto('06-comer-vacio');
 
       const miniatura = await page.evaluate(() => {
         const c = document.createElement('canvas');
@@ -142,27 +142,40 @@ for (const [nombre, ancho, alto, movil] of [
       await cerrar();
       await sinHojas();
 
-      await ir('Hoy');
+      await ir('Inicio');
       await foto('10-hoy');
       await page.evaluate(() => window.scrollTo(0, 9999));
       await foto('11-hoy-abajo');
       await ir('Ella');
       await foto('12-ella-gustos');
-      await page.getByRole('button', { name: 'Tallas' }).click();
-      await foto('13-ella-tallas');
-      await page.getByRole('button', { name: 'Personas' }).click();
+      await page.locator('.grupo', { hasText: 'Comida' }).first().click();
+      await foto('13-ella-comida');
+      await cerrar();
+      await sinHojas();
+      await page.locator('.grupo', { hasText: 'Su gente' }).first().click();
       await foto('14-ella-personas');
+      await cerrar();
+      await sinHojas();
       await ir('Regalos');
       await foto('15-regalos-ideas');
-      await page.getByRole('button', { name: 'Regalados' }).click();
+      await page.locator('.grupo', { hasText: 'Ya regalado' }).first().click();
       await foto('16-regalos-regalados');
+      await cerrar();
+      await sinHojas();
       await ir('Comer');
-      await foto('17-restaurantes');
+      await foto('17-comer');
+      await page.locator('.grupo').first().click();
+      await foto('17b-ciudad');
+      await cerrar();
+      await sinHojas();
       await ir('Planes');
       await foto('18-planes');
-      await page.getByRole('button', { name: 'Viajes' }).click();
+      await page.locator('.grupo', { hasText: 'Viajes' }).first().click();
       await foto('19-viajes');
-      await ir('Fechas');
+      await cerrar();
+      await sinHojas();
+      await ir('Inicio');
+      await page.getByRole('button', { name: 'Ver todas las fechas' }).click();
       await foto('20-fechas');
 
       await page.getByRole('button', { name: 'Añadir a mi calendario' }).first().click();
@@ -182,7 +195,7 @@ for (const [nombre, ancho, alto, movil] of [
       await cerrar();
       await expect(page.getByRole('dialog')).toHaveCount(1);
       await page.getByRole('searchbox').fill('tenemos que probarlo');
-      await page.locator('.buscador .fila').first().click();
+      await page.locator('.buscador .fila-abrir').first().click();
       await foto('25-ficha-restaurante');
       await page.getByRole('button', { name: 'Borrar' }).click();
       await expect(page.getByText('Ficha borrada')).toBeVisible();
@@ -198,13 +211,12 @@ for (const [nombre, ancho, alto, movil] of [
       await cerrar();
       await sinHojas();
 
-      await ir('Hoy');
-      await page.getByRole('button', { name: /fichas? por repasar/ }).click();
+      await ir('Inicio');
+      await page.getByRole('button', { name: 'Ajustes' }).click();
+      await page.getByRole('button', { name: /Repasar/ }).click();
       await foto('29-por-confirmar');
       await cerrar();
-      await sinHojas();
-
-      await page.getByRole('button', { name: 'Ajustes' }).click();
+      await expect(page.getByRole('dialog')).toHaveCount(1);
       await foto('30-ajustes');
       await page.getByRole('button', { name: 'Hacer una copia de seguridad' }).click();
       await foto('31-copia');

@@ -1,7 +1,7 @@
 export type Tema = '' | 'claro' | 'oscuro';
 
 const CLAVE = 'notas-c:tema';
-const COLOR = { claro: '#f4ede0', oscuro: '#1b1310' };
+const COLOR = { claro: '#f2f2f7', oscuro: '#000000' };
 
 export function temaGuardado(): Tema {
   try {

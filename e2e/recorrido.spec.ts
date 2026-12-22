@@ -67,7 +67,7 @@ test.describe('iPhone', () => {
       await page.getByRole('button', { name: 'Importar' }).click();
       await expect(page.getByRole('status')).toContainText('Nuevas600');
       await page.getByRole('button', { name: 'Listo' }).click();
-      await expect(page.getByRole('heading', { name: 'Hoy', exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible();
       await expect(page.getByText('Hay una versión nueva')).toHaveCount(0);
     });
 
@@ -89,12 +89,11 @@ test.describe('iPhone', () => {
       await page.getByRole('button', { name: 'Regalo', exact: true }).click();
       await page.getByRole('button', { name: 'Guardar' }).click();
       await expect(page.getByText('Guardado en «Regalo»')).toBeVisible();
-      await page.getByRole('navigation').getByRole('button', { name: 'Regalos' }).click();
-      await expect(page.getByRole('button', { name: /Una cometa roja/ })).toBeVisible();
+      await page.getByRole('button', { name: 'Ver', exact: true }).click();
+      await expect(page.getByRole('dialog', { name: 'Regalo' }).getByRole('heading', { name: 'Una cometa roja para la playa' })).toBeVisible();
     });
 
     await test.step('editar, favorito, estado, borrar y deshacer', async () => {
-      await page.getByRole('button', { name: /Una cometa roja/ }).click();
       await page.getByRole('button', { name: 'Editar' }).click();
       const editar = page.getByRole('dialog', { name: 'Editar' });
       await editar.getByLabel('Título').fill('Cometa roja grande');
@@ -115,12 +114,13 @@ test.describe('iPhone', () => {
       await ficha.getByRole('button', { name: 'Borrar' }).click();
       await expect(ficha).toHaveCount(0);
       await page.getByRole('button', { name: 'Deshacer' }).click();
-      await page.getByRole('button', { name: 'Comprados' }).click();
-      await expect(page.getByRole('button', { name: /Cometa roja grande/ })).toBeVisible();
+      await page.getByRole('navigation').getByRole('button', { name: 'Regalos' }).click();
+      await expect(page.getByRole('region', { name: 'Comprado, sin entregar' }).getByRole('button', { name: /Cometa roja grande/ })).toBeVisible();
     });
 
     await test.step('calendario', async () => {
-      await page.getByRole('navigation').getByRole('button', { name: 'Fechas' }).click();
+      await page.getByRole('navigation').getByRole('button', { name: 'Inicio' }).click();
+      await page.getByRole('button', { name: 'Ver todas las fechas' }).click();
       await page.getByRole('button', { name: 'Añadir a mi calendario' }).first().click();
       await expect(page.getByLabel('Nombre del evento')).toHaveValue('Recordatorio C');
       const [descarga] = await Promise.all([
@@ -149,18 +149,21 @@ test.describe('iPhone', () => {
 
     await test.step('marcar como visto, valorarlo y deshacer', async () => {
       await page.getByRole('navigation').getByRole('button', { name: 'Planes' }).click();
-      await page.getByRole('button', { name: 'Para ver' }).click();
+      await page.getByRole('button', { name: /Pelis y series/ }).click();
       const peli = page.getByRole('listitem').filter({ hasText: 'La casa del faro' });
       await peli.getByRole('button', { name: 'Ya lo hemos visto' }).click();
       await expect(peli).toHaveCount(0);
       await page.getByRole('button', { name: 'Deshacer' }).click();
       await peli.getByRole('button', { name: 'Ya lo hemos visto' }).click();
-      await page.getByRole('button', { name: 'Vistas' }).click();
-      await peli.getByRole('button').first().click();
+      await page.getByRole('button', { name: 'Volver' }).click();
+      await page.getByRole('button', { name: /Ya lo habéis hecho/ }).click();
+      await peli.getByRole('button', { name: /^La casa del faro/ }).click();
       await expect(page.getByLabel('¿Qué día?')).not.toHaveValue('');
       await page.getByRole('button', { name: 'Repetimos', exact: true }).click();
-      await page.getByRole('dialog').getByRole('button', { name: /Volver|Cerrar/ }).click();
+      await page.getByRole('dialog', { name: 'Peli o serie' }).getByRole('button', { name: 'Volver' , exact: true }).click();
       await expect(peli).toContainText('Repetimos');
+      await page.getByRole('button', { name: 'Volver' }).click();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
     });
 
     let archivoCopia = '';
@@ -216,7 +219,8 @@ test.describe('iPhone', () => {
     });
 
     await test.step('bloquear y desbloquear', async () => {
-      await page.getByRole('button', { name: 'Bloquear' }).click();
+      await page.getByRole('button', { name: 'Ajustes' }).click();
+      await page.getByRole('button', { name: 'Bloquear ahora' }).click();
       await expect(page.getByText('Escribe tu PIN.')).toBeVisible();
       await expect(page.getByText('Cometa roja grande')).toHaveCount(0);
       await teclear(page, '000000');
@@ -246,10 +250,7 @@ test.describe('iPhone', () => {
       await page.reload();
       await teclear(page, PIN);
       await page.getByRole('navigation').getByRole('button', { name: 'Regalos' }).click();
-      await page.getByRole('button', { name: 'Comprados' }).click();
       await expect(page.getByRole('button', { name: /Cometa roja grande/ })).toBeVisible();
-      await page.evaluate(() => document.fonts.ready);
-      expect(await page.evaluate(() => document.fonts.check('16px "Source Sans"') && document.fonts.check('600 20px Fraunces'))).toBe(true);
       await context.setOffline(false);
     });
 
@@ -299,6 +300,7 @@ test.describe('ordenador', () => {
     await expect(page.getByText('Escribe tu PIN.')).toBeVisible();
     for (const cifra of PIN) await page.keyboard.press(cifra);
     await page.getByRole('navigation').getByRole('button', { name: 'Ella' }).click();
+    await page.getByRole('button', { name: /^Otros/ }).click();
     await expect(page.getByRole('button', { name: /Le gustan los faros/ })).toBeVisible();
     expect(problemas).toEqual([]);
   });

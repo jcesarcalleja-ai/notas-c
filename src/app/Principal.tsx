@@ -9,6 +9,7 @@ import { HojaCaptura } from '../hojas/Captura.tsx';
 import { HojaEditar } from '../hojas/Editar.tsx';
 import { HojaExportar } from '../hojas/Exportar.tsx';
 import { HojaFicha } from '../hojas/Ficha.tsx';
+import { HojaLista } from '../hojas/Lista.tsx';
 import { FormularioImportar } from '../hojas/Importar.tsx';
 import { HojaPin } from '../hojas/Pin.tsx';
 import { HojaRevisar } from '../hojas/Revisar.tsx';
@@ -19,15 +20,13 @@ import { Regalos } from '../pantallas/Regalos.tsx';
 import { Comer, Planes } from '../pantallas/Sitios.tsx';
 import { Hoja } from '../ui/comunes.tsx';
 import { Icono } from '../ui/Icono.tsx';
-import { Contexto, PESTANAS, filtroRecordado, useRecordado, type App, type Aviso, type Pestana, type Vista } from './contexto.ts';
+import { Contexto, PESTANAS, useRecordado, type App, type Aviso, type Pestana, type Vista } from './contexto.ts';
 
 const PANTALLAS = { hoy: Hoy, ella: Ella, regalos: Regalos, comer: Comer, planes: Planes, fechas: Fechas };
 
 /** The type preselected when noting something down: what the current screen shows. */
 function tipoDe(pestana: Pestana): Tipo {
-  if (pestana === 'ella') return filtroRecordado<Tipo>('ella') ?? 'gusto';
-  if (pestana === 'planes') return filtroRecordado<Tipo>('planes-clase') ?? 'plan';
-  return ({ hoy: 'gusto', regalos: 'regalo', comer: 'restaurante', fechas: 'fecha' } as const)[pestana];
+  return ({ hoy: 'gusto', ella: 'gusto', planes: 'plan', regalos: 'regalo', comer: 'restaurante', fechas: 'fecha' } as const)[pestana];
 }
 
 export function Principal(props: {
@@ -137,6 +136,8 @@ export function Principal(props: {
     switch (v.v) {
       case 'ficha':
         return <HojaFicha id={v.id} activa={activa} />;
+      case 'lista':
+        return <HojaLista lista={v} activa={activa} />;
       case 'editar':
         return <HojaEditar id={v.id} activa={activa} />;
       case 'calendario':
@@ -169,41 +170,32 @@ export function Principal(props: {
           Saltar al contenido
         </a>
         <header className="barra">
-          <span className="marca">
-            <Icono n="libreta" t={22} /> Notas C
-          </span>
-          <div className="barra-acciones">
-            <button type="button" className="boton-icono" aria-label="Buscar" onClick={() => abrir({ v: 'buscar' })}>
-              <Icono n="buscar" />
-              <span>Buscar</span>
-            </button>
-            <button type="button" className="boton-icono" aria-label="Bloquear" onClick={bloquear}>
-              <Icono n="candado" />
-              <span>Bloquear</span>
-            </button>
-            <button type="button" className="boton-icono" aria-label="Ajustes" onClick={() => abrir({ v: 'ajustes' })}>
-              <Icono n="ajustes" />
-              <span>Ajustes</span>
-            </button>
-          </div>
+          <span className="marca">Notas C</span>
+          <button type="button" className="boton-icono" aria-label="Ajustes" onClick={() => abrir({ v: 'ajustes' })}>
+            <Icono n="ajustes" t={24} />
+            <span>Ajustes</span>
+          </button>
+          <button type="button" className="boton-icono" aria-label="Buscar" onClick={() => abrir({ v: 'buscar' })}>
+            <Icono n="buscar" t={24} />
+            <span>Buscar</span>
+          </button>
+          <button type="button" className="apuntar" aria-label="Apuntar algo" onClick={nuevaNota}>
+            <Icono n="mas" t={24} />
+            <span>Apuntar</span>
+          </button>
         </header>
         <main id="contenido" tabIndex={-1} key={pestana}>
           <Pantalla />
         </main>
-        <button type="button" className="apuntar" aria-label="Apuntar algo" onClick={nuevaNota}>
-          <Icono n="mas" t={28} />
-          <span>Apuntar</span>
-        </button>
         <nav className="pestanas" aria-label="Secciones">
           {PESTANAS.map(([id, nombre]) => (
             <button
               key={id}
               type="button"
-              aria-current={id === pestana ? 'page' : undefined}
-              aria-label={id === 'comer' ? 'Comer: restaurantes' : undefined}
+              aria-current={id === (pestana === 'fechas' ? 'hoy' : pestana) ? 'page' : undefined}
               onClick={() => app.irA(id)}
             >
-              <Icono n={id} t={23} />
+              <Icono n={id} t={25} />
               <span>{nombre}</span>
             </button>
           ))}

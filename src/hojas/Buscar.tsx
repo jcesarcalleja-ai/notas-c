@@ -33,7 +33,7 @@ export function HojaBuscar({ activa }: { activa: boolean }) {
           <p className="recuento" aria-live="polite">
             {resultados.length} {resultados.length === 1 ? 'resultado' : 'resultados'}
           </p>
-          <ul className="lista rayada">
+          <ul className="tarjeta">
             {resultados.slice(0, MAXIMO).map((f) => (
               <Fila key={f.id} f={f} conTipo />
             ))}

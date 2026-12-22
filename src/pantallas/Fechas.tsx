@@ -1,58 +1,39 @@
 import { useApp } from '../app/contexto.ts';
-import { ordenarFechas, type FechaProxima } from '../datos/fechas.ts';
+import { ordenarFechas } from '../datos/fechas.ts';
 import { Vacio } from '../ui/comunes.tsx';
 import { Icono } from '../ui/Icono.tsx';
-import { Almanaque, Cabecera, CuentaAtras, Marcas, textoFecha } from './piezas.tsx';
-
-function Entrada({ x, pasada }: { x: FechaProxima; pasada?: boolean }) {
-  const { abrir } = useApp();
-  return (
-    <li className={pasada ? 'entrada pasada' : 'entrada'}>
-      <button type="button" className="entrada-abrir" onClick={() => abrir({ v: 'ficha', id: x.ficha.id })}>
-        <Almanaque dia={x.o.dia} />
-        <span className="destacada-texto">
-          <span className="etiqueta-titulo">{x.ficha.titulo}</span>
-          <span className="fila-detalle">{textoFecha(x)}</span>
-          <Marcas f={x.ficha} />
-        </span>
-        <CuentaAtras dias={x.o.dias} />
-      </button>
-      {!pasada && (
-        <button type="button" className="entrada-calendario" onClick={() => abrir({ v: 'calendario', id: x.ficha.id })}>
-          <Icono n="calendarioMas" t={18} /> Añadir a mi calendario
-        </button>
-      )}
-    </li>
-  );
-}
+import { Cabecera, FilaFecha, Seccion } from './piezas.tsx';
 
 export function Fechas() {
-  const { contenido, hoy, abrir } = useApp();
+  const { contenido, hoy, abrir, irA } = useApp();
   const { proximas, pasadas } = ordenarFechas(contenido.fichas, hoy);
   return (
     <>
-      <Cabecera titulo="Fechas" sobre="Que no se pase ninguna" />
-      {proximas.length === 0 && (
+      <button type="button" className="boton-texto volver" onClick={() => irA('hoy')}>
+        <Icono n="atras" t={18} /> Inicio
+      </button>
+      <Cabecera titulo="Fechas" />
+      {proximas.length === 0 ? (
         <Vacio icono="fechas" titulo="Sin fechas a la vista" texto="Cumpleaños, aniversarios, esa entrega importante. Apúntalas y aquí verás cuánto falta.">
           <button type="button" className="boton principal" onClick={() => abrir({ v: 'captura', tipo: 'fecha' })}>
             Apuntar una fecha
           </button>
         </Vacio>
+      ) : (
+        <ul className="tarjeta">
+          {proximas.map((x) => (
+            <FilaFecha key={x.ficha.id} x={x} conCalendario />
+          ))}
+        </ul>
       )}
-      <ul className="rejilla fechas">
-        {proximas.map((x) => (
-          <Entrada key={x.ficha.id} x={x} />
-        ))}
-      </ul>
       {pasadas.length > 0 && (
-        <section className="grupo">
-          <h2>Ya pasaron</h2>
-          <ul className="rejilla fechas">
+        <Seccion titulo="Ya pasaron">
+          <ul className="tarjeta">
             {pasadas.map((x) => (
-              <Entrada key={x.ficha.id} x={x} pasada />
+              <FilaFecha key={x.ficha.id} x={x} />
             ))}
           </ul>
-        </section>
+        </Seccion>
       )}
     </>
   );

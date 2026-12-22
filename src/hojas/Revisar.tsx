@@ -17,12 +17,12 @@ export function HojaRevisar({ activa }: { activa: boolean }) {
   return (
     <Hoja titulo="Por confirmar" alCerrar={cerrar} activa={activa} clase="lateral">
       {dudas.length ? (
-        <ul className="lista rayada">
+        <ul className="tarjeta">
           {dudas.map((f) => (
-            <li key={f.id} className="con-accion">
-              <button type="button" className="fila" onClick={() => abrir({ v: 'ficha', id: f.id })}>
+            <li key={f.id} className="fila">
+              <button type="button" className="fila-abrir" onClick={() => abrir({ v: 'ficha', id: f.id })}>
                 <span className="fila-texto">
-                  <span className="fila-tipo">{NOMBRE_TIPO[f.tipo]}</span>
+                  <span className="fila-datos">{NOMBRE_TIPO[f.tipo]}</span>
                   <span className="fila-titulo">{f.titulo}</span>
                   {f.detalle && <span className="fila-detalle">{f.detalle}</span>}
                 </span>

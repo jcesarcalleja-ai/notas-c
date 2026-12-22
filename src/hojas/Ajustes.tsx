@@ -22,6 +22,7 @@ export function HojaAjustes({ activa }: { activa: boolean }) {
   }, []);
 
   const { ultimaCopia } = contenido.ajustes;
+  const dudas = contenido.fichas.filter((f) => f.porConfirmar).length;
 
   return (
     <Hoja titulo="Ajustes" alCerrar={cerrar} activa={activa} clase="lateral">
@@ -37,6 +38,16 @@ export function HojaAjustes({ activa }: { activa: boolean }) {
           }}
         />
       </section>
+
+      {dudas > 0 && (
+        <section className="ajuste">
+          <h3>Por confirmar</h3>
+          <p className="suave">Datos de los que no hay seguridad. Repásalos cuando quieras.</p>
+          <button type="button" className="boton ancho" onClick={() => abrir({ v: 'revisar' })}>
+            Repasar {dudas} {dudas === 1 ? 'ficha' : 'fichas'}
+          </button>
+        </section>
+      )}
 
       <section className="ajuste">
         <h3>Copias y archivos</h3>

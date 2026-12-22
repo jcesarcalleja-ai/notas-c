@@ -1,10 +1,11 @@
 import { useRef } from 'react';
 import { useApp } from '../app/contexto.ts';
-import { useMarcarHecho } from '../app/marcar.ts';
+import { useAlternarHecho } from '../app/marcar.ts';
 import { aIso, cuentaAtras, formatearDia, formatearFecha, ocurrencia } from '../datos/fechas.ts';
 import { borrarFicha, guardarFicha, recuperarFicha } from '../datos/fusion.ts';
 import { NOMBRE_TIPO, NOMBRE_VALORACION, VER_EN, estadoDe, formatearPrecio, mayuscula, nombreEstado, textoYa } from '../datos/nombres.ts';
 import { VALORACIONES, estadosDe, type Ficha as TFicha, type Origen } from '../datos/tipos.ts';
+import { sePuedeMarcar } from '../pantallas/piezas.tsx';
 import { enlaceMapa } from '../pantallas/Sitios.tsx';
 import { Campo, Hoja, Selector } from '../ui/comunes.tsx';
 import { Icono } from '../ui/Icono.tsx';
@@ -39,7 +40,7 @@ function textoDeFecha(f: TFicha): string {
 
 export function HojaFicha({ id, activa }: { id: string; activa: boolean }) {
   const { contenido, hoy, mutar, abrir, cerrar, avisar } = useApp();
-  const marcar = useMarcarHecho();
+  const alternar = useAlternarHecho();
   const f = contenido.fichas.find((x) => x.id === id);
   const borrando = useRef(false);
   if (!f) {
@@ -67,7 +68,8 @@ export function HojaFicha({ id, activa }: { id: string; activa: boolean }) {
     avisar({ texto: 'Ficha borrada', accion: { etiqueta: 'Deshacer', hacer: () => void mutar((c) => recuperarFicha(c, f)) } });
   };
 
-  const estados = estadosDe(f.tipo);
+  const hecho = sePuedeMarcar(f) && estadoDe(f) === 'hecho';
+  const video = f.origen?.find((o) => o.url && (o.fuente === 'tiktok' || o.fuente === 'instagram'));
   const datos: [string, string | undefined][] = [
     ['Fecha', f.fecha && textoDeFecha(f)],
     ['Ocasión', f.ocasion],
@@ -108,7 +110,6 @@ export function HojaFicha({ id, activa }: { id: string; activa: boolean }) {
         <h3 className="ficha-titulo">{f.titulo}</h3>
         {f.porConfirmar && (
           <div className="duda">
-            <span className="sello">Por confirmar</span>
             <p>No es seguro que esto sea así.</p>
             <button type="button" className="boton" onClick={() => cambiar({ porConfirmar: false })}>
               <Icono n="hecho" t={18} /> Confirmar
@@ -117,21 +118,43 @@ export function HojaFicha({ id, activa }: { id: string; activa: boolean }) {
         )}
         {f.detalle && <p className="ficha-detalle">{f.detalle}</p>}
 
-        {estados.length > 0 && (
+        <div className="acciones">
+          {(f.tipo === 'restaurante' || f.mapa) && (
+            <a className="accion" href={enlaceMapa(f)} target="_blank" rel="noopener noreferrer">
+              <Icono n="mapa" t={24} /> Mapa
+            </a>
+          )}
+          {video && (
+            <a className="accion" href={video.url} target="_blank" rel="noopener noreferrer">
+              <Icono n="ver" t={24} /> {FUENTE[video.fuente]}
+            </a>
+          )}
+          {f.enlace && (
+            <a className="accion" href={f.enlace} target="_blank" rel="noopener noreferrer">
+              <Icono n="enlace" t={24} /> Enlace
+            </a>
+          )}
+          {f.fecha && (
+            <button type="button" className="accion" onClick={() => abrir({ v: 'calendario', id })}>
+              <Icono n="calendarioMas" t={24} /> Calendario
+            </button>
+          )}
+        </div>
+
+        {f.tipo === 'regalo' && (
           <Selector
             etiqueta="Estado"
-            opciones={estados.map((e) => [e, nombreEstado(f.tipo, e)] as const)}
+            opciones={estadosDe(f.tipo).map((e) => [e, nombreEstado(f.tipo, e)] as const)}
             valor={estadoDe(f)}
-            cambiar={(estado) => void cambiar(estado === 'hecho' ? { estado, hechoEl: f.hechoEl ?? aIso(hoy) } : { estado })}
+            cambiar={(estado) => void cambiar({ estado })}
           />
         )}
-
-        {f.tipo !== 'regalo' && estados.length > 0 && estadoDe(f) === 'pendiente' && (
-          <button type="button" className="boton principal ancho" onClick={() => void marcar(f)}>
-            <Icono n="hecho" t={20} /> {textoYa(f.tipo)}
+        {sePuedeMarcar(f) && (
+          <button type="button" className={hecho ? 'boton ancho' : 'boton principal ancho'} onClick={() => void alternar(f)}>
+            {!hecho && <Icono n="hecho" t={20} />} {hecho ? 'Volver a pendiente' : textoYa(f.tipo)}
           </button>
         )}
-        {f.estado === 'hecho' && (
+        {hecho && (
           <section className="hecho" aria-label="Cómo fue">
             <Campo etiqueta="¿Qué día?">
               <input
@@ -160,24 +183,6 @@ export function HojaFicha({ id, activa }: { id: string; activa: boolean }) {
             ))}
           </dl>
         )}
-
-        <div className="botonera">
-          {(f.tipo === 'restaurante' || f.mapa) && (
-            <a className="boton" href={enlaceMapa(f)} target="_blank" rel="noopener noreferrer">
-              <Icono n="mapa" t={18} /> Abrir en Google Maps
-            </a>
-          )}
-          {f.enlace && (
-            <a className="boton" href={f.enlace} target="_blank" rel="noopener noreferrer">
-              <Icono n="enlace" t={18} /> Abrir enlace
-            </a>
-          )}
-          {f.fecha && (
-            <button type="button" className="boton" onClick={() => abrir({ v: 'calendario', id })}>
-              <Icono n="calendarioMas" t={18} /> Añadir a mi calendario
-            </button>
-          )}
-        </div>
 
         {f.origen && f.origen.length > 0 && (
           <section>
