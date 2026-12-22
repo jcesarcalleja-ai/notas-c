@@ -870,6 +870,9 @@ main#contenido {
 .sitio-viaje {
   border-top-color: var(--ocre);
 }
+.sitio-ver {
+  border-top-color: var(--tinta-2);
+}
 .sitio-abrir {
   display: flex;
   flex: 1;
@@ -908,6 +911,26 @@ main#contenido {
 }
 .sitio-pie a + a {
   border-left: 1px dashed var(--linea-fuerte);
+}
+.sitio-ya {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 46px;
+  border-top: 1px dashed var(--linea-fuerte);
+  border-radius: 0 0 14px 14px;
+  color: var(--verde);
+  font-weight: 640;
+}
+.sitio-ya:active {
+  background: var(--verde-suave);
+}
+.hecho {
+  padding: 0.9rem;
+  margin: 0.9rem 0;
+  background: var(--verde-suave);
+  border-radius: 14px;
 }
 .estado {
   padding: 0 0.5rem;

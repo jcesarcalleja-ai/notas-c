@@ -85,6 +85,7 @@ export function datosDeEjemplo(miniatura?: string, total = 600, hoy = new Date()
   }
   const PLANES = ['Ruta al faro al atardecer', 'Cine de verano', 'Mercadillo del domingo', 'Picnic en el embalse', 'Concierto en la plaza', 'Clase de pan', 'Paseo en barca'];
   for (let i = 0; i < Math.round(total * 0.1); i++) {
+    if (i < 4) nueva('ver', ['La casa del faro', 'Niebla en el puerto', 'Tres veranos', 'El último tranvía'][i]!, { estado: i === 3 ? 'hecho' : 'pendiente' });
     nueva('plan', i < PLANES.length ? PLANES[i]! : `${de(PLANES)} (${i})`, {
       estado: de(['pendiente', 'pendiente', 'hecho']), ciudad: de(CIUDADES),
       detalle: azar(2) ? 'Mejor entre semana, que hay menos gente.' : undefined,

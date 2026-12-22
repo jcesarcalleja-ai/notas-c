@@ -1,6 +1,6 @@
 export const TIPOS = [
   'gusto', 'no_gusto', 'cuidado', 'talla', 'regalo', 'restaurante',
-  'plan', 'viaje', 'fecha', 'persona', 'nota',
+  'plan', 'viaje', 'ver', 'fecha', 'persona', 'nota',
 ] as const;
 export type Tipo = (typeof TIPOS)[number];
 
@@ -16,9 +16,12 @@ export const ESTADOS_PLAN = ['pendiente', 'hecho', 'descartado'] as const;
 
 export function estadosDe(tipo: Tipo): readonly string[] {
   if (tipo === 'regalo') return ESTADOS_REGALO;
-  if (tipo === 'restaurante' || tipo === 'plan' || tipo === 'viaje') return ESTADOS_PLAN;
+  if (tipo === 'restaurante' || tipo === 'plan' || tipo === 'viaje' || tipo === 'ver') return ESTADOS_PLAN;
   return [];
 }
+
+export const VALORACIONES = ['repetir', 'bien', 'no'] as const;
+export type Valoracion = (typeof VALORACIONES)[number];
 
 export type Origen = {
   fuente: 'whatsapp' | 'tiktok' | 'instagram' | 'manual';
@@ -38,6 +41,9 @@ export type Ficha = {
   etiquetas?: string[];
   favorito?: boolean;
   estado?: string;
+  /** Only while `estado` is "hecho": the day (AAAA-MM-DD) and how it went. */
+  hechoEl?: string;
+  valoracion?: Valoracion;
   ocasion?: string;
   precio?: number;
   enlace?: string;

@@ -147,6 +147,22 @@ test.describe('iPhone', () => {
       await page.evaluate(() => Object.defineProperty(navigator, 'canShare', { configurable: true, value: undefined }));
     });
 
+    await test.step('marcar como visto, valorarlo y deshacer', async () => {
+      await page.getByRole('navigation').getByRole('button', { name: 'Planes' }).click();
+      await page.getByRole('button', { name: 'Para ver' }).click();
+      const peli = page.getByRole('listitem').filter({ hasText: 'La casa del faro' });
+      await peli.getByRole('button', { name: 'Ya lo hemos visto' }).click();
+      await expect(peli).toHaveCount(0);
+      await page.getByRole('button', { name: 'Deshacer' }).click();
+      await peli.getByRole('button', { name: 'Ya lo hemos visto' }).click();
+      await page.getByRole('button', { name: 'Vistas' }).click();
+      await peli.getByRole('button').first().click();
+      await expect(page.getByLabel('¿Qué día?')).not.toHaveValue('');
+      await page.getByRole('button', { name: 'Repetimos', exact: true }).click();
+      await page.getByRole('dialog').getByRole('button', { name: /Volver|Cerrar/ }).click();
+      await expect(peli).toContainText('Repetimos');
+    });
+
     let archivoCopia = '';
     await test.step('exportar una copia', async () => {
       await page.getByRole('button', { name: 'Ajustes' }).click();

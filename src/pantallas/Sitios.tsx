@@ -1,5 +1,7 @@
 import { useApp, useRecordado } from '../app/contexto.ts';
-import { VER_EN, estadoDe, mayuscula, nombreEstado } from '../datos/nombres.ts';
+import { useMarcarHecho } from '../app/marcar.ts';
+import { formatearFecha } from '../datos/fechas.ts';
+import { NOMBRE_VALORACION, VER_EN, estadoDe, mayuscula, nombreEstado, textoYa } from '../datos/nombres.ts';
 import type { Ficha } from '../datos/tipos.ts';
 import { Selector, Vacio } from '../ui/comunes.tsx';
 import { Icono } from '../ui/Icono.tsx';
@@ -10,9 +12,10 @@ export function enlaceMapa(f: Ficha): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(consulta)}`;
 }
 
-/** Restaurants, plans and trips share the same card. */
+/** Restaurants, plans, trips and films share the same card. */
 function Tarjeta({ f }: { f: Ficha }) {
   const { abrir } = useApp();
+  const marcar = useMarcarHecho();
   const fuente = f.origen?.find((o) => o.url);
   const miniatura = f.origen?.find((o) => o.miniatura)?.miniatura;
   const estado = estadoDe(f);
@@ -27,7 +30,11 @@ function Tarjeta({ f }: { f: Ficha }) {
           <span className="etiqueta-titulo">{f.titulo}</span>
           {f.detalle && <span className="fila-detalle">{f.detalle}</span>}
           <span className="marcas">
-            {estado !== 'pendiente' && <span className={`estado estado-${estado}`}>{nombreEstado(f.tipo, estado)}</span>}
+            {estado !== 'pendiente' && (
+              <span className={`estado estado-${estado}`}>
+                {[nombreEstado(f.tipo, estado), f.hechoEl && formatearFecha(f.hechoEl), f.valoracion && NOMBRE_VALORACION[f.valoracion]].filter(Boolean).join(' · ')}
+              </span>
+            )}
           </span>
           <Marcas f={f} />
         </span>
@@ -46,6 +53,11 @@ function Tarjeta({ f }: { f: Ficha }) {
           )}
         </div>
       )}
+      {estado === 'pendiente' && (
+        <button type="button" className="sitio-ya" onClick={() => void marcar(f)}>
+          <Icono n="hecho" t={18} /> {textoYa(f.tipo)}
+        </button>
+      )}
     </li>
   );
 }
@@ -58,7 +70,8 @@ const FILTROS_RESTAURANTE = [
 
 const unicos = (valores: (string | undefined)[]) => [...new Set(valores.filter((v): v is string => !!v))].sort((a, b) => a.localeCompare(b, 'es'));
 
-const ordenar = (a: Ficha, b: Ficha) => Number(!!b.favorito) - Number(!!a.favorito) || a.titulo.localeCompare(b.titulo, 'es');
+/** What was done most recently comes first; everything else by favourite and title. */
+const ordenar = (a: Ficha, b: Ficha) => (b.hechoEl ?? '').localeCompare(a.hechoEl ?? '') || Number(!!b.favorito) - Number(!!a.favorito) || a.titulo.localeCompare(b.titulo, 'es');
 
 export function Comer() {
   const { contenido, abrir } = useApp();
@@ -125,26 +138,35 @@ export function Comer() {
 const CLASES = [
   ['plan', 'Planes'],
   ['viaje', 'Viajes'],
+  ['ver', 'Para ver'],
 ] as const;
+type Clase = (typeof CLASES)[number][0];
 
-const FILTROS_PLAN = [
-  ['pendiente', 'Pendientes'],
-  ['hecho', 'Hechos'],
-  ['', 'Todos'],
-] as const;
+const TEXTOS: Record<Clase, { titulo: string; vacio: string; idea: string }> = {
+  plan: { titulo: 'Planes', vacio: 'Sin planes todavía', idea: 'Un concierto, una ruta, una tarde distinta. Que no se quede en idea.' },
+  viaje: { titulo: 'Viajes', vacio: 'Sin viajes todavía', idea: 'Ese lugar al que un día queréis ir.' },
+  ver: { titulo: 'Pelis y series', vacio: 'Nada para ver todavía', idea: 'Esa peli o serie que tenéis a medias o que os han recomendado.' },
+};
+
+const filtrosDe = (clase: Clase) =>
+  [
+    ['pendiente', 'Pendientes'],
+    ['hecho', clase === 'ver' ? 'Vistas' : 'Hechos'],
+    ['', 'Todos'],
+  ] as const;
 
 export function Planes() {
   const { contenido, abrir } = useApp();
-  const [clase, setClase] = useRecordado<'plan' | 'viaje'>('planes-clase', 'plan');
+  const [clase, setClase] = useRecordado<Clase>('planes-clase', 'plan');
   const [estado, setEstado] = useRecordado<string>('planes', 'pendiente');
   const todos = contenido.fichas.filter((f) => f.tipo === clase);
   const visibles = todos.filter((f) => !estado || estadoDe(f) === estado).sort(ordenar);
 
   return (
     <>
-      <Cabecera titulo={clase === 'plan' ? 'Planes' : 'Viajes'} sobre="Para hacer juntos" />
+      <Cabecera titulo={TEXTOS[clase].titulo} sobre="Para hacer juntos" />
       <Selector etiqueta="Tipo" clase="pestanillas" opciones={CLASES} valor={clase} cambiar={setClase} />
-      <Selector etiqueta="Estado" opciones={FILTROS_PLAN} valor={estado} cambiar={setEstado} />
+      <Selector etiqueta="Estado" opciones={filtrosDe(clase)} valor={estado} cambiar={setEstado} />
       {visibles.length ? (
         <ul className="rejilla">
           {visibles.map((f) => (
@@ -154,8 +176,8 @@ export function Planes() {
       ) : (
         <Vacio
           icono="planes"
-          titulo={todos.length ? 'Nada en este apartado' : clase === 'plan' ? 'Sin planes todavía' : 'Sin viajes todavía'}
-          texto={clase === 'plan' ? 'Un concierto, una ruta, una tarde distinta. Que no se quede en idea.' : 'Ese lugar al que un día queréis ir.'}
+          titulo={todos.length ? 'Nada en este apartado' : TEXTOS[clase].vacio}
+          texto={TEXTOS[clase].idea}
         >
           {!todos.length && (
             <button type="button" className="boton principal" onClick={() => abrir({ v: 'captura', tipo: clase })}>

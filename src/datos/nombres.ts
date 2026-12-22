@@ -1,4 +1,4 @@
-import type { Ficha, Tipo } from './tipos.ts';
+import type { Ficha, Tipo, Valoracion } from './tipos.ts';
 
 export const NOMBRE_TIPO: Record<Tipo, string> = {
   gusto: 'Le gusta',
@@ -9,6 +9,7 @@ export const NOMBRE_TIPO: Record<Tipo, string> = {
   restaurante: 'Restaurante',
   plan: 'Plan',
   viaje: 'Viaje',
+  ver: 'Peli o serie',
   fecha: 'Fecha',
   persona: 'Persona',
   nota: 'Nota',
@@ -24,9 +25,18 @@ const NOMBRE_ESTADO: Record<string, string> = {
 };
 
 export function nombreEstado(tipo: Tipo, estado: string): string {
-  if (tipo === 'restaurante' && estado === 'hecho') return 'Visitado';
+  if (estado === 'hecho' && tipo === 'restaurante') return 'Visitado';
+  if (estado === 'hecho' && tipo === 'ver') return 'Visto';
   return NOMBRE_ESTADO[estado] ?? estado;
 }
+
+/** The one-tap label that marks something as done. */
+export function textoYa(tipo: Tipo): string {
+  if (tipo === 'plan') return 'Ya lo hemos hecho';
+  return tipo === 'ver' ? 'Ya lo hemos visto' : 'Ya hemos ido';
+}
+
+export const NOMBRE_VALORACION: Record<Valoracion, string> = { repetir: 'Repetimos', bien: 'Bien', no: 'No repetir' };
 
 /** Entries without an explicit state count as the initial one for their type. */
 export function estadoDe(f: Ficha): string {

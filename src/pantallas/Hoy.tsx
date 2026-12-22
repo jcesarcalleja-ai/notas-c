@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useApp } from '../app/contexto.ts';
+import { useMarcarHecho } from '../app/marcar.ts';
 import { aUtc, diaLocal, formatearDia, ordenarFechas } from '../datos/fechas.ts';
-import { NOMBRE_TIPO, estadoDe, formatearPrecio, mayuscula, nombreEstado } from '../datos/nombres.ts';
+import { NOMBRE_TIPO, estadoDe, formatearPrecio, mayuscula, nombreEstado, textoYa } from '../datos/nombres.ts';
 import { Vacio } from '../ui/comunes.tsx';
 import { Icono } from '../ui/Icono.tsx';
 import { Almanaque, CuentaAtras, textoFecha } from './piezas.tsx';
@@ -14,6 +15,7 @@ const elegir = <T,>(lista: T[], n: number): T | undefined => lista[n % lista.len
 export function Hoy() {
   const { contenido, hoy, abrir, irA } = useApp();
   const { fichas, ajustes } = contenido;
+  const marcar = useMarcarHecho();
   const [giroPlan, setGiroPlan] = useState(azar);
   const [giroGusto, setGiroGusto] = useState(azar);
 
@@ -117,11 +119,16 @@ export function Hoy() {
             )}
           </div>
           {plan ? (
-            <button type="button" className="sugerencia" key={plan.id} onClick={() => abrir({ v: 'ficha', id: plan.id })}>
-              <span className="fila-tipo">{NOMBRE_TIPO[plan.tipo]} pendiente</span>
-              <span className="sugerencia-titulo">{plan.titulo}</span>
-              <span className="suave">{[plan.cocina && mayuscula(plan.cocina), plan.ciudad, plan.detalle].filter(Boolean).join(' · ')}</span>
-            </button>
+            <>
+              <button type="button" className="sugerencia" key={plan.id} onClick={() => abrir({ v: 'ficha', id: plan.id })}>
+                <span className="fila-tipo">{NOMBRE_TIPO[plan.tipo]} pendiente</span>
+                <span className="sugerencia-titulo">{plan.titulo}</span>
+                <span className="suave">{[plan.cocina && mayuscula(plan.cocina), plan.ciudad, plan.detalle].filter(Boolean).join(' · ')}</span>
+              </button>
+              <button type="button" className="boton-texto" onClick={() => void marcar(plan)}>
+                <Icono n="hecho" t={18} /> {textoYa(plan.tipo)}
+              </button>
+            </>
           ) : (
             <p className="hueco">Cuando apuntes planes o restaurantes, aquí saldrá uno al azar.</p>
           )}

@@ -1,11 +1,12 @@
 import { useRef } from 'react';
 import { useApp } from '../app/contexto.ts';
-import { cuentaAtras, formatearDia, formatearFecha, ocurrencia } from '../datos/fechas.ts';
+import { useMarcarHecho } from '../app/marcar.ts';
+import { aIso, cuentaAtras, formatearDia, formatearFecha, ocurrencia } from '../datos/fechas.ts';
 import { borrarFicha, guardarFicha, recuperarFicha } from '../datos/fusion.ts';
-import { NOMBRE_TIPO, VER_EN, estadoDe, formatearPrecio, mayuscula, nombreEstado } from '../datos/nombres.ts';
-import { estadosDe, type Ficha as TFicha, type Origen } from '../datos/tipos.ts';
+import { NOMBRE_TIPO, NOMBRE_VALORACION, VER_EN, estadoDe, formatearPrecio, mayuscula, nombreEstado, textoYa } from '../datos/nombres.ts';
+import { VALORACIONES, estadosDe, type Ficha as TFicha, type Origen } from '../datos/tipos.ts';
 import { enlaceMapa } from '../pantallas/Sitios.tsx';
-import { Hoja, Selector } from '../ui/comunes.tsx';
+import { Campo, Hoja, Selector } from '../ui/comunes.tsx';
 import { Icono } from '../ui/Icono.tsx';
 
 const FUENTE = { whatsapp: 'WhatsApp', tiktok: 'TikTok', instagram: 'Instagram', manual: 'Apuntado a mano' } as const;
@@ -37,7 +38,8 @@ function textoDeFecha(f: TFicha): string {
 }
 
 export function HojaFicha({ id, activa }: { id: string; activa: boolean }) {
-  const { contenido, mutar, abrir, cerrar, avisar } = useApp();
+  const { contenido, hoy, mutar, abrir, cerrar, avisar } = useApp();
+  const marcar = useMarcarHecho();
   const f = contenido.fichas.find((x) => x.id === id);
   const borrando = useRef(false);
   if (!f) {
@@ -120,8 +122,32 @@ export function HojaFicha({ id, activa }: { id: string; activa: boolean }) {
             etiqueta="Estado"
             opciones={estados.map((e) => [e, nombreEstado(f.tipo, e)] as const)}
             valor={estadoDe(f)}
-            cambiar={(estado) => void cambiar({ estado })}
+            cambiar={(estado) => void cambiar(estado === 'hecho' ? { estado, hechoEl: f.hechoEl ?? aIso(hoy) } : { estado })}
           />
+        )}
+
+        {f.tipo !== 'regalo' && estados.length > 0 && estadoDe(f) === 'pendiente' && (
+          <button type="button" className="boton principal ancho" onClick={() => void marcar(f)}>
+            <Icono n="hecho" t={20} /> {textoYa(f.tipo)}
+          </button>
+        )}
+        {f.estado === 'hecho' && (
+          <section className="hecho" aria-label="Cómo fue">
+            <Campo etiqueta="¿Qué día?">
+              <input
+                type="date"
+                value={f.hechoEl ?? ''}
+                max={aIso(hoy)}
+                onChange={(e) => void cambiar({ hechoEl: e.target.value || undefined })}
+              />
+            </Campo>
+            <Selector
+              etiqueta="¿Qué tal?"
+              opciones={VALORACIONES.map((v) => [v, NOMBRE_VALORACION[v]] as const)}
+              valor={f.valoracion ?? ('' as never)}
+              cambiar={(v) => void cambiar({ valoracion: v === f.valoracion ? undefined : v })}
+            />
+          </section>
         )}
 
         {visibles.length > 0 && (

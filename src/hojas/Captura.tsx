@@ -7,7 +7,7 @@ import { estadosDe, type Ficha, type Tipo } from '../datos/tipos.ts';
 import { Hoja, Selector } from '../ui/comunes.tsx';
 import { CamposFecha, componerFecha, partesDe } from './CamposFecha.tsx';
 
-const ORDEN: Tipo[] = ['gusto', 'no_gusto', 'regalo', 'restaurante', 'plan', 'viaje', 'fecha', 'cuidado', 'talla', 'persona', 'nota'];
+const ORDEN: Tipo[] = ['gusto', 'no_gusto', 'regalo', 'restaurante', 'plan', 'viaje', 'ver', 'fecha', 'cuidado', 'talla', 'persona', 'nota'];
 const LARGO_TITULO = 60;
 
 function repartirTexto(texto: string): { titulo: string; detalle?: string } {

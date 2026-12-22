@@ -1,4 +1,4 @@
-import { TIPOS, estadosDe, type Ficha, type Origen, type Paquete, type Tipo } from './tipos.ts';
+import { TIPOS, VALORACIONES, estadosDe, type Ficha, type Origen, type Paquete, type Tipo } from './tipos.ts';
 
 export class ErrorDatos extends Error {}
 
@@ -116,6 +116,14 @@ export function validarFicha(v: unknown, donde = 'Ficha'): Ficha {
   if (o.estado != null && o.estado !== '') {
     const estados = estadosDe(tipo);
     r.estado = estados.length ? uno(o.estado, estados, `${donde}.estado`) : texto(o.estado, `${donde}.estado`, 40);
+  }
+  if (r.estado === 'hecho') {
+    if (o.hechoEl != null && o.hechoEl !== '') {
+      const d = texto(o.hechoEl, `${donde}.hechoEl`, 10);
+      if (d.length !== 10 || !esFechaValida(d)) fallo(`${donde}.hechoEl`, 'no es una fecha válida (AAAA-MM-DD)');
+      r.hechoEl = d;
+    }
+    if (o.valoracion != null) r.valoracion = uno(o.valoracion, VALORACIONES, `${donde}.valoracion`);
   }
   if (o.precio != null) {
     if (typeof o.precio !== 'number' || !Number.isFinite(o.precio) || o.precio < 0 || o.precio > 1e9) {
