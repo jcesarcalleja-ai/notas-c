@@ -26,3 +26,15 @@ describe('marcar como hecho', () => {
     ]);
   });
 });
+
+describe('propuestas de regalo', () => {
+  const compras = [{ nombre: 'Cuaderno', precio: 9.5, enlace: 'https://example.com/c' }, { nombre: 'Lápices' }];
+
+  it('conserva la lista de la compra', () => {
+    expect(validarFicha(ficha('a', { tipo: 'regalo', compras })).compras).toEqual(compras);
+  });
+
+  it.each([[{ nombre: 'x', enlace: 'javascript:alert(1)' }], [{ nombre: 'x', precio: -1 }], [{ precio: 3 }]])('rechaza %j', (mala) => {
+    expect(() => validarFicha(ficha('a', { tipo: 'regalo', compras: [mala as never] }))).toThrow(ErrorDatos);
+  });
+});

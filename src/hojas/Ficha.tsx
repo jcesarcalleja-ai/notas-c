@@ -141,6 +141,28 @@ export function HojaFicha({ id, activa }: { id: string; activa: boolean }) {
           )}
         </div>
 
+        {f.compras && f.compras.length > 0 && (
+          <section className="compras">
+            <h4>Qué comprar</h4>
+            <ul className="tarjeta">
+              {f.compras.map((c) => (
+                <li key={c.nombre} className="fila compra">
+                  <span className="fila-texto">
+                    <span>{c.nombre}</span>
+                    {c.precio != null && <span className="fila-datos">{formatearPrecio(c.precio)}</span>}
+                  </span>
+                  {c.enlace && (
+                    <a className="boton compacto" href={c.enlace} target="_blank" rel="noopener noreferrer" aria-label={`Ver en la tienda: ${c.nombre}`}>
+                      Ver
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <p className="suave">Precios del {formatearFecha(f.creado)}: pueden cambiar.</p>
+          </section>
+        )}
+
         {f.tipo === 'regalo' && (
           <Selector
             etiqueta="Estado"

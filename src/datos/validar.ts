@@ -1,4 +1,4 @@
-import { TIPOS, VALORACIONES, estadosDe, type Ficha, type Origen, type Paquete, type Tipo } from './tipos.ts';
+import { TIPOS, VALORACIONES, estadosDe, type Compra, type Ficha, type Origen, type Paquete, type Tipo } from './tipos.ts';
 
 export class ErrorDatos extends Error {}
 
@@ -82,6 +82,19 @@ function origen(v: unknown, donde: string): Origen {
   return r;
 }
 
+function importe(v: unknown, donde: string): number {
+  if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > 1e9) fallo(donde, 'no es un importe válido');
+  return v;
+}
+
+function compra(v: unknown, donde: string): Compra {
+  const o = objeto(v, donde);
+  const r: Compra = { nombre: texto(o.nombre, `${donde}.nombre`, 300) };
+  if (o.precio != null) r.precio = importe(o.precio, `${donde}.precio`);
+  if (o.enlace != null && o.enlace !== '') r.enlace = enlace(o.enlace, `${donde}.enlace`);
+  return r;
+}
+
 const TEXTOS = {
   detalle: 5000,
   categoria: 80,
@@ -125,12 +138,8 @@ export function validarFicha(v: unknown, donde = 'Ficha'): Ficha {
     }
     if (o.valoracion != null) r.valoracion = uno(o.valoracion, VALORACIONES, `${donde}.valoracion`);
   }
-  if (o.precio != null) {
-    if (typeof o.precio !== 'number' || !Number.isFinite(o.precio) || o.precio < 0 || o.precio > 1e9) {
-      fallo(`${donde}.precio`, 'no es un importe válido');
-    }
-    r.precio = o.precio;
-  }
+  if (o.precio != null) r.precio = importe(o.precio, `${donde}.precio`);
+  if (o.compras != null) r.compras = lista(o.compras, `${donde}.compras`, 30).map((x, i) => compra(x, `${donde}.compras[${i}]`));
   if (o.enlace != null && o.enlace !== '') r.enlace = enlace(o.enlace, `${donde}.enlace`);
   if (o.fecha != null && o.fecha !== '') {
     const f = texto(o.fecha, `${donde}.fecha`, 10);

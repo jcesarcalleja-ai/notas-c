@@ -43,6 +43,9 @@ export const repetidos = (fichas: Ficha[]) =>
     .filter((f) => f.origen?.some((o) => o.autor === 'ella') && enviosDe(f) >= 2)
     .sort((a, b) => enviosDe(b) - enviosDe(a) || a.titulo.localeCompare(b.titulo, 'es'));
 
+/** A gift already worked out: what to buy, where and for how much. */
+export const esPropuesta = (f: Ficha) => f.tipo === 'regalo' && estadoDe(f) === 'idea' && !!f.compras?.length;
+
 export const sePuedeMarcar = (f: Ficha) => f.tipo !== 'regalo' && estadosDe(f.tipo).length > 0;
 
 /** One entry in one row. Everything else about it lives in its own page. */

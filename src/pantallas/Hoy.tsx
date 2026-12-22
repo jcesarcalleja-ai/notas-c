@@ -4,7 +4,7 @@ import { aUtc, diaLocal, formatearDia, ordenarFechas } from '../datos/fechas.ts'
 import { estadoDe, mayuscula } from '../datos/nombres.ts';
 import { Vacio } from '../ui/comunes.tsx';
 import { Icono } from '../ui/Icono.tsx';
-import { Cabecera, Fila, FilaFecha, Seccion } from './piezas.tsx';
+import { Cabecera, Fila, FilaFecha, Seccion, esPropuesta } from './piezas.tsx';
 
 const DIAS_ENTRE_COPIAS = 30;
 
@@ -23,11 +23,14 @@ export function Hoy() {
   const { contenido, hoy, abrir, irA } = useApp();
   const { fichas, ajustes } = contenido;
   const [giroPlan, setGiroPlan] = useState(azar);
+  const [giroPropuesta, setGiroPropuesta] = useState(azar);
   const [giroGusto, setGiroGusto] = useState(azar);
 
   const { proximas } = ordenarFechas(fichas, hoy);
   const pendientes = fichas.filter((f) => (f.tipo === 'restaurante' || f.tipo === 'plan') && estadoDe(f) === 'pendiente');
   const plan = elegir(pendientes, giroPlan);
+  const propuestas = fichas.filter(esPropuesta);
+  const propuesta = elegir(propuestas, giroPropuesta);
   const gusto = elegir(fichas.filter((f) => f.tipo === 'gusto'), giroGusto);
   const ultima = ajustes.ultimaCopia ?? ajustes.desde;
   const tocaCopia = fichas.length > 0 && (aUtc(hoy) - aUtc(diaLocal(new Date(ultima)))) / 86_400_000 >= DIAS_ENTRE_COPIAS;
@@ -84,6 +87,13 @@ export function Hoy() {
             {proximas.slice(0, 4).map((x) => (
               <FilaFecha key={x.ficha.id} x={x} />
             ))}
+          </ul>
+        </Seccion>
+      )}
+      {propuesta && (
+        <Seccion titulo="Un regalo que te propongo" accion={propuestas.length > 1 && <Otra alPulsar={() => setGiroPropuesta(giroPropuesta + 1)} />}>
+          <ul className="tarjeta">
+            <Fila f={propuesta} entera />
           </ul>
         </Seccion>
       )}
