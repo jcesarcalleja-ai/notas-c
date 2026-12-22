@@ -1,0 +1,69 @@
+export const TIPOS = [
+  'gusto', 'no_gusto', 'cuidado', 'talla', 'regalo', 'restaurante',
+  'plan', 'viaje', 'fecha', 'persona', 'nota',
+] as const;
+export type Tipo = (typeof TIPOS)[number];
+
+export const CATEGORIAS = [
+  'comida', 'bebida', 'ropa', 'belleza', 'perfume', 'joyas', 'música', 'series y cine',
+  'libros', 'aficiones', 'animales', 'flores', 'casa', 'lugares', 'detalles', 'otros',
+] as const;
+
+export const OCASIONES = ['Navidad', 'Reyes', 'Cumpleaños', 'Aniversario', 'Porque sí'] as const;
+
+export const ESTADOS_REGALO = ['idea', 'comprado', 'regalado', 'descartado'] as const;
+export const ESTADOS_PLAN = ['pendiente', 'hecho', 'descartado'] as const;
+
+export function estadosDe(tipo: Tipo): readonly string[] {
+  if (tipo === 'regalo') return ESTADOS_REGALO;
+  if (tipo === 'restaurante' || tipo === 'plan' || tipo === 'viaje') return ESTADOS_PLAN;
+  return [];
+}
+
+export type Origen = {
+  fuente: 'whatsapp' | 'tiktok' | 'instagram' | 'manual';
+  cita?: string;
+  autor?: 'ella' | 'yo';
+  fecha?: string;
+  url?: string;
+  miniatura?: string;
+};
+
+export type Ficha = {
+  id: string;
+  tipo: Tipo;
+  titulo: string;
+  detalle?: string;
+  categoria?: string;
+  etiquetas?: string[];
+  favorito?: boolean;
+  estado?: string;
+  ocasion?: string;
+  precio?: number;
+  enlace?: string;
+  ciudad?: string;
+  pais?: string;
+  cocina?: string;
+  mapa?: string;
+  fecha?: string;
+  recurrente?: 'anual';
+  confianza?: 'alta' | 'media' | 'baja';
+  porConfirmar?: boolean;
+  origen?: Origen[];
+  creado: string;
+  modificado: string;
+};
+
+export type EstadoLocal = {
+  editadas: string[];
+  borradas: string[];
+};
+
+export type Paquete = {
+  formato: 'notas-c';
+  version: 1;
+  generado: string;
+  perfil: { nombre: string };
+  fichas: Ficha[];
+  local?: EstadoLocal;
+};

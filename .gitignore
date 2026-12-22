@@ -1,0 +1,13 @@
+node_modules/
+dist/
+capturas/
+test-results/
+playwright-report/
+*.log
+*.local
+
+# Data files never belong in the repository.
+*.notasc
+paquete*.json
+notas-c-*.json
+privado/
